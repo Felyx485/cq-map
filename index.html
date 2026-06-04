@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>重庆地图-外围灰色屏蔽</title>
+    <style>
+        body,html,#container{width:100%;height:100%;margin:0;padding:0;overflow:hidden;}
+    </style>
+    <!-- 填入你的有效AK -->
+    <script src="https://api.map.baidu.com/api?v=1.0&type=webgl&ak=xoPRaCiYGQeGU2jy90IDGeaQJPCi4OPx"></script>
+</head>
+<body>
+<div id="container"></div>
+<script>
+var map = new BMapGL.Map('container');
+var center = new BMapGL.Point(106.581,29.566);
+map.centerAndZoom(center,10);
+map.enableScrollWheelZoom(true);
+
+var bd = new BMapGL.Boundary();
+bd.get("重庆市",function(rs){
+    // 循环重庆所有分片边界（关键：重庆多区块，缺一不可）
+    for(var k=0;k<rs.boundaries.length;k++){
+        var arr = rs.boundaries[k].split(";");
+        var pts = [];
+        for(var i=0;i<arr.length;i++){
+            if(!arr[i])continue;
+            var ll = arr[i].split(",");
+            pts.push(new BMapGL.Point(+ll[0],+ll[1]));
+        }
+        // 原版有效掩膜配置，外围自动灰色
+        var mask = new BMapGL.MapMask(pts,{
+            showRegion:"inside", //只显示圈内重庆，圈外变灰
+            isMapMask:true,      //底图参与遮罩
+            isPoiMask:true,      //地名POI参与遮罩
+            isBuildingMask:true, //3D楼宇参与遮罩
+            topFillColor:"#cccccc",//内部填充（透明即可）
+            topFillOpacity:0,
+            sideFillColor:"#999999",//外围遮罩灰色
+            sideFillOpacity:0.7//灰色透明度
+        });
+        map.addOverlay(mask);
+
+        //重庆红色边界线
+        var poly = new BMapGL.Polygon(pts,{strokeColor:"#f00",strokeWeight:2,fillOpacity:0});
+        map.addOverlay(poly);
+    }
+})
+
+//朝天门标点
+var mkPt = new BMapGL.Point(106.581,29.566);
+var marker = new BMapGL.Marker(mkPt);
+map.addOverlay(marker);
+</script>
+</body>
+</html>
