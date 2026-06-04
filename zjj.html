@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>上海青浦区-朱家角旅游地图</title>
+    <style>
+        body,html,#container{
+            width:100%;
+            height:100%;
+            margin:0;
+            padding:0;
+            overflow:hidden;
+        }
+    </style>
+    <script src="https://api.map.baidu.com/api?v=1.0&type=webgl&ak=xoPRaCiYGQeGU2jy90IDGeaQJPCi4OPx"></script>
+</head>
+<body>
+    <div id="container"></div>
+
+    <script>
+        var map = new BMapGL.Map('container');
+        // 中心点锁定朱家角，缩放13级，优先看古镇
+        var centerPoint = new BMapGL.Point(121.1285, 31.1276);
+        map.centerAndZoom(centerPoint, 13);
+        map.enableScrollWheelZoom(true);
+
+        // 获取青浦区边界（区县接口稳定生效，完美适配MapMask）
+        var bdary = new BMapGL.Boundary();
+        bdary.get("上海市青浦区", function(rs) {
+            for (var i = 0; i < rs.boundaries.length; i++) {
+                var str = rs.boundaries[i];
+                var points = [];
+                var list = str.split(";");
+                for (var j = 0; j < list.length; j++) {
+                    if (!list[j]) continue;
+                    var ll = list[j].split(",");
+                    points.push(new BMapGL.Point(parseFloat(ll[0]), parseFloat(ll[1])));
+                }
+                // 和重庆一模一样的官方遮罩配置
+                var mask = new BMapGL.MapMask(points, {
+                    showRegion: "inside",
+                    isMapMask: true,
+                    isPoiMask: true,
+                    isBuildingMask: true,
+                    sideFillOpacity: 0.7
+                });
+                map.addOverlay(mask);
+                // 红色行政区边线
+                var polygon = new BMapGL.Polygon(points, {
+                    strokeColor: "#ff0000",
+                    strokeWeight: 2,
+                    fillOpacity: 0
+                });
+                map.addOverlay(polygon);
+            }
+        });
+
+        // 朱家角本地景点坐标（BD09）
+        var spots = [
+            { name: "朱家角古镇景区", lng: 121.1266, lat: 31.1241 },
+            { name: "放生桥", lng: 121.1244, lat: 31.1256 },
+            { name: "课植园", lng: 121.1219, lat: 31.1266 },
+            { name: "大清邮局", lng: 121.1255, lat: 31.1236 },
+            { name: "城隍庙", lng: 121.1260, lat: 31.1229 },
+            { name: "朱家角地铁站", lng: 121.1466, lat: 31.1271 }
+        ];
+
+        spots.forEach(function(spot) {
+            var pt = new BMapGL.Point(spot.lng, spot.lat);
+            var marker = new BMapGL.Marker(pt);
+            map.addOverlay(marker);
+            var info = new BMapGL.InfoWindow("📍" + spot.name, {width:220});
+            marker.addEventListener("click",function(){
+                map.openInfoWindow(info,pt);
+            })
+        });
+    </script>
+</body>
+</html>
